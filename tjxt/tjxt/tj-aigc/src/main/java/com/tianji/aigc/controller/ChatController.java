@@ -1,0 +1,54 @@
+package com.tianji.aigc.controller;
+
+import com.tianji.aigc.dto.ChatDTO;
+import com.tianji.aigc.service.ChatService;
+import com.tianji.aigc.vo.ChatEventVO;
+import com.tianji.aigc.vo.TemplateVO;
+import com.tianji.common.annotations.NoWrapper;
+import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import reactor.core.publisher.Flux;
+
+@Slf4j
+@RestController
+@RequestMapping("/chat")
+@RequiredArgsConstructor
+public class ChatController {
+
+    private final ChatService chatService;
+    private static final TemplateVO TEMPLATE_VO = new TemplateVO();
+
+    @NoWrapper
+    @PostMapping(produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public Flux<ChatEventVO> chat(@RequestBody ChatDTO chatDTO, HttpServletResponse response) {
+        response.setHeader("Cache-Control", "no-cache");
+        response.setHeader("X-Accel-Buffering", "no");
+        return this.chatService.chat(chatDTO.getQuestion(), chatDTO.getSessionId());
+    }
+
+    /**
+     * 停止生成
+     */
+    @PostMapping("/stop")
+    public void stop(@RequestParam("sessionId") String sessionId) {
+        this.chatService.stop(sessionId);
+    }
+
+    @PostMapping("/text")
+    public String chatText(@RequestBody String question) {
+        return this.chatService.chatText(question);
+    }
+
+    @GetMapping("/templates")
+    public TemplateVO getTemplates() {
+        return TEMPLATE_VO;
+    }
+}

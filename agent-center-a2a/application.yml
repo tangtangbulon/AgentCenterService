@@ -1,0 +1,106 @@
+server:
+  port: ${SERVER_PORT:3600}
+  host: ${SERVER_HOST:0.0.0.0}
+  public-base-url: ${A2A_PUBLIC_BASE_URL:http://127.0.0.1:3600}
+  logger:
+    level: ${LOG_LEVEL:INFO}
+
+nacos:
+  enabled: ${NACOS_ENABLED:true}
+  server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
+  username: ${NACOS_USERNAME:nacos}
+  password: ${NACOS_PASSWORD:}
+  config:
+    namespace: ${NACOS_NAMESPACE:public}
+    group: ${NACOS_GROUP:DEFAULT_GROUP}
+  discovery:
+    name: agent-center-a2a
+    namespace: ${NACOS_NAMESPACE:public}
+    ip: ${NACOS_DISCOVERY_IP:}
+
+ai:
+  openai:
+    model: ${AI_MODEL:qwen-max}
+    api-key: ${ALIYUN_API_KEY:}
+    base-url: ${AI_BASE_URL:https://dashscope.aliyuncs.com/compatible-mode/v1}
+    temperature: 0.8
+    timeout: 30
+
+prompt:
+  recommend:
+    chat:
+      data-id: recommend-agent-system-message.txt
+  buy:
+    chat:
+      data-id: buy-agent-system-message.txt
+  consult:
+    chat:
+      data-id: consult-agent-system-message.txt
+  knowledge:
+    chat:
+      data-id: knowledge-agent-system-message.txt
+  unknown:
+    chat:
+      data-id: unknown-agent-system-message.txt
+
+app:
+  recommend:
+    skills:
+      - id: recommend
+        name: 课程推荐
+        description: "通过采集用户的信息，进行课程推荐"
+        tags: [课程推荐, 课程匹配]
+        examples: ["你好，课程推荐", "本科，对java感兴趣，没有编程基础，帮我推荐课程"]
+    card:
+      name: RecommendAgent
+      description: 天机AI课程推荐智能体
+      version: "1.0.0"
+  buy:
+    skills:
+      - id: buy
+        name: 课程下单购买
+        description: "协助学员购买课程，并提供相关支持。"
+        tags: [课程购买, 下单购买, 课程匹配]
+        examples: ["下单购买"]
+    card:
+      name: BuyAgent
+      description: 天机AI课程购买智能体
+      version: "1.0.0"
+  consult:
+    skills:
+      - id: consult
+        name: 课程咨询
+        description: "为学员提供关于课程的咨询服务"
+        tags: [课程咨询, 信息查询]
+        examples: ["查询课程信息"]
+    card:
+      name: ConsultAgent
+      description: 天机AI课程咨询智能体
+      version: "1.0.0"
+  knowledge:
+    skills:
+      - id: knowledge
+        name: 知识讲解
+        description: "解答学员关于IT相关知识点的疑问，并提供详细讲解和示例。"
+        tags: [知识讲解, IT问题]
+        examples: ["Java与Python有什么区别？"]
+    card:
+      name: KnowledgeAgent
+      description: 天机AI知识讲解智能体
+      version: "1.0.0"
+  unknown:
+    skills:
+      - id: unknown
+        name: 问题回答
+        description: "回答学生提出的问题（没有明确的智能体处理时）"
+        tags: [问题回答]
+        examples: ["你是谁？"]
+    card:
+      name: UnknownAgent
+      description: 天机AI问题回答智能体
+      version: "1.0.0"
+
+mcp-servers:
+  - name: agent_center_mcp
+    transport: streamable_http
+    url: ${MCP_SERVER_URL:http://127.0.0.1:18099/mcp}

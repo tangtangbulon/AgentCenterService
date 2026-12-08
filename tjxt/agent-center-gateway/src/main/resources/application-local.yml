@@ -1,0 +1,24 @@
+# local profile: all values overridable by env, no secrets committed
+spring:
+  cloud:
+    nacos:
+      server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
+      username: ${NACOS_USERNAME:nacos}
+      password: ${NACOS_PASSWORD:}
+      discovery:
+        namespace: ${NACOS_NAMESPACE:}
+        group: ${NACOS_GROUP:DEFAULT_GROUP}
+        ip: ${NACOS_DISCOVERY_IP:}
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+logging:
+  level:
+    com.agent: debug
+
+jwt:
+  public-key: ${JWT_PUBLIC_KEY:}
+ac:
+  gateway-secret: ${AC_GATEWAY_SECRET:}

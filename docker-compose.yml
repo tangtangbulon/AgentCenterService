@@ -1,0 +1,95 @@
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-change_me}
+      MYSQL_DATABASE: agent_center
+    ports: ["3306:3306"]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me}
+      POSTGRES_DB: agent_center
+    ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:-change_me}"]
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  nacos:
+    image: nacos/nacos-server:v2.3.2
+    environment:
+      MODE: standalone
+    ports: ["8848:8848"]
+
+  milvus:
+    image: milvusdb/milvus:v2.4.11
+    command: ["milvus", "run", "standalone"]
+    environment:
+      ETCD_USE_EMBED: "true"
+      COMMON_STORAGETYPE: local
+    ports: ["19530:19530"]
+
+  edu-rag:
+    build:
+      context: .
+      dockerfile: edu-rag/Dockerfile
+    env_file: [.env]
+    ports: ["18077:18077"]
+    depends_on: [mysql, redis, milvus, nacos]
+
+  agent-center-mcp:
+    build:
+      context: .
+      dockerfile: agent-center-mcp/Dockerfile
+    env_file: [.env]
+    ports: ["18099:18099"]
+    depends_on: [edu-rag, nacos]
+
+  agent-center-a2a:
+    build:
+      context: .
+      dockerfile: agent-center-a2a/Dockerfile
+    env_file: [.env]
+    ports: ["3600:3600"]
+    depends_on: [agent-center-mcp, nacos]
+
+  agent-center:
+    build:
+      context: .
+      dockerfile: agent-center/Dockerfile
+    env_file: [.env]
+    ports: ["18089:18089"]
+    depends_on: [mysql, postgres, redis, nacos, agent-center-mcp, agent-center-a2a]
+
+  agent-center-gateway:
+    build:
+      context: ./tjxt/agent-center-gateway
+      dockerfile: Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      NACOS_SERVER_ADDR: nacos:8848
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-change_me}
+      JWT_PUBLIC_KEY: ${AC_JWT_PUBLIC_KEY:-}
+      AC_GATEWAY_SECRET: ${AC_GATEWAY_SECRET:-}
+    ports: ["10086:10086"]
+    depends_on: [redis, nacos, agent-center]

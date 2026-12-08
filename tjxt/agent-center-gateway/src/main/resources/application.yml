@@ -1,0 +1,107 @@
+server:
+  port: ${SERVER_PORT:10086}
+spring:
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:local}
+  application:
+    name: agent-center-gateway
+  cloud:
+    nacos:
+      server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
+      username: ${NACOS_USERNAME:nacos}
+      password: ${NACOS_PASSWORD:}
+      discovery:
+        namespace: ${NACOS_NAMESPACE:}
+        group: ${NACOS_GROUP:DEFAULT_GROUP}
+        ip: ${NACOS_DISCOVERY_IP:}
+      config:
+        file-extension: yaml
+    gateway:
+      httpclient:
+        connect-timeout: 5000
+        response-timeout: 180s
+      routes:
+        # SSE 流式对话：不使用紧的 TimeLimiter（由 httpclient.response-timeout 兜底）
+        - id: acs-chat
+          uri: lb://agent-center
+          predicates:
+            - Path=/acs/chat/**,/acs/chat
+          filters:
+            - name: RequestRateLimiter
+              args:
+                rateLimiter: "#{@redisRateLimiter}"
+                keyResolver: "#{@apiKeyResolver}"
+                redis-rate-limiter.replenishRate: 10
+                redis-rate-limiter.burstCapacity: 20
+            - name: CircuitBreaker
+              args:
+                name: agentCenterChatCircuitBreaker
+                fallbackUri: forward:/fallback/ac
+        # 普通 REST 接口
+        - id: acs
+          uri: lb://agent-center
+          predicates:
+            - Path=/acs/**
+          filters:
+            - name: RequestRateLimiter
+              args:
+                rateLimiter: "#{@redisRateLimiter}"
+                keyResolver: "#{@apiKeyResolver}"
+                redis-rate-limiter.replenishRate: 10
+                redis-rate-limiter.burstCapacity: 20
+            - name: CircuitBreaker
+              args:
+                name: agentCenterCircuitBreaker
+                fallbackUri: forward:/fallback/ac
+      default-filters:
+        - StripPrefix=1 # 转发请求时去掉/acs前缀
+  config:
+    import:
+      - optional:nacos:shared-logs.yaml
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+
+jwt:
+  public-key: ${JWT_PUBLIC_KEY:}
+
+ac:
+  gateway-secret: ${AC_GATEWAY_SECRET:}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        registerHealthIndicator: true
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 10
+        failureRateThreshold: 50
+        minimumNumberOfCalls: 5
+        waitDurationInOpenState: 10s
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+    instances:
+      agentCenterCircuitBreaker:
+        baseConfig: default
+      agentCenterChatCircuitBreaker:
+        baseConfig: default
+  timelimiter:
+    instances:
+      agentCenterCircuitBreaker:
+        timeoutDuration: 15s
+        cancelRunningFuture: true
+      agentCenterChatCircuitBreaker:
+        timeoutDuration: 300s
+        cancelRunningFuture: true

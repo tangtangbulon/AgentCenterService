@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+.env
+logs/
+target/
+*.iml
+.idea/
+.accelerate/
+.pytest_cache/
+edu-rag/rag_qa/models/
+edu-rag/rag_qa/core/bert_query_classifier/
+edu-rag/rag_qa/nlp_bert_document-segmentation_chinese-base/
+*.bin
+*.safetensors

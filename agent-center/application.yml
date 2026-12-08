@@ -1,0 +1,133 @@
+server:
+  port: ${SERVER_PORT:18089}
+  host: ${SERVER_HOST:0.0.0.0}
+  workers: ${UVICORN_WORKERS:1}
+  enable-docs: ${ENABLE_DOCS:false}
+  logger:
+    level: ${LOG_LEVEL:INFO}
+
+security:
+  app-env: ${APP_ENV:prod}
+  gateway-secret: ${AC_GATEWAY_SECRET:}
+  internal-token: ${AC_INTERNAL_TOKEN:}
+
+db:
+  url: ${MYSQL_URL:mysql+asyncmy://root:CHANGE_ME@127.0.0.1:3306/agent_center?charset=utf8mb4}
+  pool_size: 10
+  max_overflow: 20
+  pool_timeout: 30
+  pool_recycle: 1800
+  echo: ${DB_ECHO:false}
+
+jwt:
+  private_key: ${AC_JWT_PRIVATE_KEY:}
+  public_key: ${AC_JWT_PUBLIC_KEY:}
+  expire_hours: ${JWT_EXPIRE_HOURS:24}
+
+redis:
+  host: ${REDIS_HOST:127.0.0.1}
+  port: ${REDIS_PORT:6379}
+  password: ${REDIS_PASSWORD:}
+
+nacos:
+  enabled: ${NACOS_ENABLED:true}
+  server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
+  username: ${NACOS_USERNAME:nacos}
+  password: ${NACOS_PASSWORD:}
+  config:
+    namespace: ${NACOS_NAMESPACE:public}
+    group: ${NACOS_GROUP:DEFAULT_GROUP}
+  discovery:
+    name: agent-center
+    namespace: ${NACOS_NAMESPACE:public}
+    ip: ${NACOS_DISCOVERY_IP:}
+
+ai:
+  "1001":
+    session:
+      title: Hello，我是天机AI助理
+      describe: 我是由天机学堂倾力打造的智能助理，我不仅能推荐课程、答疑解惑，还能为您激发创意、畅聊心事。
+      examples:
+        - title: "课程推荐"
+          describe: "能帮我推荐一个合适的课吗？"
+        - title: "课程购买"
+          describe: "我想要购买《Java进阶编程实战》"
+        - title: "课程介绍"
+          describe: "请帮我介绍一下《互联网产品运营实战》"
+        - title: "知识讲解"
+          describe: "面向对象的三大特征是什么？"
+  "1002":
+    session:
+      title: Hello，我是天机AI文本助手
+      describe: 我是由天机学堂提供的通用文本生成助手，支持知识问答、内容续写、润色与辅助创作。
+      examples:
+        - title: "知识讲解"
+          describe: "面向对象的三大特征是什么？"
+        - title: "知识讲解"
+          describe: "Spring Boot和SSM有什么区别？"
+  "1003":
+    session:
+      title: Hello，我是天机AI助理
+      describe: 我是由天机学堂倾力打造的智能助理，我不仅能推荐课程、答疑解惑，还能为您激发创意、畅聊心事。
+      examples:
+        - title: "课程推荐"
+          describe: "能帮我推荐一个合适的课吗？"
+        - title: "课程购买"
+          describe: "我想要购买《Java进阶编程实战》"
+
+  openai:
+    model: ${AI_MODEL:qwen-max}
+    api-key: ${ALIYUN_API_KEY:}
+    base-url: ${AI_BASE_URL:https://dashscope.aliyuncs.com/compatible-mode/v1}
+    temperature: 0.8
+    timeout: 30
+
+  agent:
+    checkpointer:
+      postgres:
+        min: 5
+        max: 10
+        url: ${POSTGRES_URL:}
+
+prompt:
+  route:
+    chat:
+      data-id: route-agent-system-message.txt
+  recommend:
+    chat:
+      data-id: recommend-agent-system-message.txt
+  buy:
+    chat:
+      data-id: buy-agent-system-message.txt
+  consult:
+    chat:
+      data-id: consult-agent-system-message.txt
+  knowledge:
+    chat:
+      data-id: knowledge-agent-system-message.txt
+  unknown:
+    chat:
+      data-id: unknown-agent-system-message.txt
+  text:
+    chat:
+      data-id: text-system-chat-message.txt
+  system:
+    chat:
+      data-id: system-chat-message.txt
+  a2a:
+    intent:
+      data-id: a2a-agent-system-message.txt
+
+a2a:
+  base-url: ${A2A_PUBLIC_BASE_URL:http://127.0.0.1:3600}
+  slugs:
+    - recommend
+    - buy
+    - consult
+    - knowledge
+    - unknown
+
+mcp-servers:
+  - name: agent_center_mcp
+    transport: streamable_http
+    url: ${MCP_SERVER_URL:http://127.0.0.1:18099/mcp}

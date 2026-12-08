@@ -1,0 +1,38 @@
+[project]
+name = "agent-center-service"
+version = "1.0.0"
+requires-python = ">=3.11"
+dependencies = ["ac-core"]
+
+[dependency-groups]
+dev = [
+  "pytest>=8",
+  "pytest-asyncio>=0.23",
+  "httpx>=0.27",
+  "aiosqlite>=0.20",
+  "fastapi>=0.110",
+  "starlette",
+  "pyyaml",
+  "cryptography",
+  "PyJWT",
+  "orjson",
+  "sqlalchemy[asyncio]>=2.0",
+]
+
+[tool.uv.workspace]
+members = ["packages/ac-core"]
+
+[tool.uv.sources]
+ac-core = { workspace = true }
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+pythonpath = [
+  "packages/ac-core/src",
+  "agent-center-mcp",
+  "agent-center-a2a",
+  "agent-center",
+  "edu-rag",
+]
